@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log
+*.tmp
+*.zip
+updated-files*/
+.env
+.env.local
+js/ai-config.local.js

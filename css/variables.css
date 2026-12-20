@@ -1,0 +1,251 @@
+/* ==========================================================================
+   css/variables.css
+   Design tokens: colours, shadows, 3D map depth, z-index scale.
+   Change values here to re-theme the whole app.
+
+   THEMES: the light values live in :root. The dark values are in the block
+   at the end of this file ( :root[data-theme="dark"] ). Every colour used by
+   the other CSS files comes from a token, so a theme is just a new set of
+   token values. js/ui-modals.js sets data-theme on <html> and saves it.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* ---- Surfaces & ink ---- */
+  --bg: #e8edf4;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;       /* chips, notices, bot bubbles, close buttons */
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+
+  /* ---- Brand + status ---- */
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --accent-ink: #1d4ed8;     /* accent-coloured TEXT on --accent-soft / surfaces */
+  --on-accent: #ffffff;      /* text/icons drawn on an accent fill */
+  --btn-bg: #0f172a;         /* strong neutral button (OK, Copy, toast, active chip) */
+  --btn-fg: #ffffff;
+  --ok-solid: #16a34a;
+  --open: #15803d;
+  --open-soft: #dcfce7;
+  --closed: #b91c1c;
+  --closed-soft: #fee2e2;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --warn-ink: #92400e;       /* text on --warn-soft */
+  --wa: #0f7d41;             /* WhatsApp green, darkened so white text stays readable */
+  --wa-dark: #0b6234;
+
+  /* ---- Category colours (pins, block tints, gallery banners) ---- */
+  --c-shops: #2563eb;
+  --c-food: #ea580c;
+  --c-services: #0d9488;
+  --c-fun: #7c3aed;
+  --c-exit: #dc2626;
+  --c-vacant: #94a3b8;
+
+  /* ---- Overlays ---- */
+  --scrim: rgba(15, 23, 42, .22);          /* behind the bottom sheet */
+  --scrim-strong: rgba(15, 23, 42, .5);    /* behind modals */
+
+  /* ---- App frame: fills phones; on bigger screens it fills the window with a small margin ---- */
+  --app-max-w: 1920px;      /* only stops absurdly wide monitors from stretching forever */
+  --app-gap: 0px;           /* margin around the frame (grows on big screens, see layout.css) */
+
+  /* ---- Shape + type ---- */
+  --radius: 16px;
+  --radius-lg: 24px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* ---- Shadows (elevation scale) ---- */
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, .14);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, .16);
+  --shadow-lg: 0 24px 60px rgba(15, 23, 42, .25);
+  --shadow-sheet: 0 -10px 40px rgba(15, 23, 42, .2);
+  /* round pin badge: soft drop shadow + white ring */
+  --pin-ring: rgba(255, 255, 255, .96);    /* ring around a pin badge + its status dot */
+  --shadow-pin: 0 6px 12px rgba(15, 23, 42, .35), 0 0 0 3px var(--pin-ring);
+
+  /* ---- 3D map depth ----
+     tilt = how far the floor leans back (0 = flat top view, 90 = edge-on)
+     rot  = turn of the floor around its vertical axis
+     JS reads these four numbers to fit the map to the screen.            */
+  --map-perspective: 2400px;
+  --map-tilt: 34deg;
+  --map-rot: -8deg;
+  --plane-w: 380px;
+  --plane-h: 790px;
+
+  /* wide stage (tablet / desktop card): the floor is drawn wider and shallower.
+     js/map-renderer.js adds .is-wide to the scene when the map area is wider
+     than 0.8 x its height. */
+  --plane-w-wide: 640px;
+  --plane-h-wide: 520px;
+  --map-tilt-wide: 38deg;
+  --map-rot-wide: -6deg;
+
+  /* ---- 3D block + pin sizes ---- */
+  --block-h: 24px;          /* normal shop height */
+  --block-h-anchor: 36px;   /* big anchor tenants */
+  --block-h-vacant: 8px;
+  --slab-h: 16px;           /* thickness of the floor slab */
+  --pin-d: 32px;            /* round pin diameter */
+
+  /* ---- Floor surface ---- */
+  --floor-base: #eef2f7;
+  --floor-tile: rgba(100, 116, 139, .10);
+  --floor-edge: #ffffff;
+  --walkway: rgba(37, 99, 235, .30);
+  --slab-front: #7b8aa0;
+  --slab-front-end: #5b6a80;
+  --slab-left: #b3bfd0;
+  --map-bg: radial-gradient(120% 90% at 50% 15%, #fbfdff 0%, #e8eef8 55%, #d9e3f1 100%);
+  --cast: rgba(15, 23, 42, .38);           /* floor shadow on the ground */
+  --cast-sm: rgba(15, 23, 42, .30);        /* block shadows */
+
+  /* 3D block colours are mixed from the category colour + these bases */
+  --mix-top: #ffffff;        /* roof tint base + top highlight */
+  --mix-top-hi: #ffffff;
+  --mix-left: #dfe6ef;       /* left wall base */
+  --mix-front: #8d9bb0;      /* front wall base */
+  --mix-lift: #ffffff;       /* lightens the left wall edge */
+  --mix-deep: #0f172a;       /* darkens the front wall bottom */
+  --mix-ring: #ffffff;       /* thin ring on roofs + ground rings */
+  --dim-top: #eef1f5; --dim-left: #e3e8ee; --dim-front: #cdd5df; --dim-line: #dbe1e8;     /* filtered-out blocks */
+  --vac-top: #e9edf2; --vac-left: #dfe4ea; --vac-front: #c3cbd6; --vac-a: #eef1f5; --vac-b: #e3e8ee; --vac-ink: #8794a6;   /* "coming soon" */
+
+  /* atrium glass + fountain + escalators */
+  --atrium-1: #9db8dd; --atrium-2: #6f93c4;
+  --atrium-top-1: rgba(219, 234, 254, .82); --atrium-top-2: rgba(147, 197, 253, .5); --atrium-ring: rgba(255, 255, 255, .9);
+  --atrium-face: rgba(147, 197, 253, .45); --atrium-side: rgba(125, 175, 240, .5);
+  --fountain-1: #ffffff; --fountain-2: #cfe3ff; --fountain-3: #5b9bf5;
+  --esc-border: #8d9bb0; --esc-a: #b3bfd0; --esc-b: #eef2f7;
+
+  /* pin labels */
+  --label-bg: rgba(255, 255, 255, .96);
+
+  /* live "You are here" dot + compass cone (js/map-renderer.js) */
+  --me: #1a6bff;                            /* dot fill */
+  --me-ring: #ffffff;                       /* ring around the dot */
+  --me-glow: rgba(26, 107, 255, .45);       /* soft glow + pulse */
+  --me-cone-1: rgba(26, 107, 255, .62);     /* cone at the dot ... */
+  --me-cone-2: rgba(26, 107, 255, 0);       /* ... fading out */
+  --me-cone-edge: rgba(26, 107, 255, .85);
+  --me-chip-bg: #ffffff; --me-chip-ink: #0f3fa8;
+
+  /* 3D exterior scene (js/scene-3d.js). The scene follows the REAL local time
+     of day (day, dusk, night), not the UI theme. These palettes are the same
+     in both UI themes; only the two --ext-ui-* numbers below change per theme
+     so the scene never clashes with the surrounding app. Colours must be hex. */
+  --ext-day-sky-top: #5fa8ec;   --ext-day-sky-hor: #dcebf8;
+  --ext-day-ground: #a3b3a2;    --ext-day-road: #59606c;     --ext-day-plaza: #e6dcc6;
+  --ext-day-hedge: #2f6a35;     --ext-day-water-deep: #2b93c8; --ext-day-water-lite: #a6e4f7;
+  --ext-day-sun-col: #fff1cf;   --ext-day-hemi: .52;         --ext-day-sun: .72;
+
+  --ext-night-sky-top: #030818; --ext-night-sky-hor: #1d2e54;
+  --ext-night-ground: #101725;  --ext-night-road: #171d2a;   --ext-night-plaza: #2d2b2c;
+  --ext-night-hedge: #1f4d2c;   --ext-night-water-deep: #0b4c7c; --ext-night-water-lite: #4fc6ff;
+  --ext-night-sun-col: #c9d8ff; --ext-night-hemi: .5;        --ext-night-sun: .42;      /* sun-col = moonlight */
+
+  --ext-dusk-sky-top: #3b4f94;  --ext-dusk-sky-hor: #f4a56c; --ext-dusk-sun-col: #ffb27d;
+
+  --ext-ui-exposure: 1;         /* light UI: day scene at full brightness */
+  --ext-ui-lift: .14;           /* light UI: night scene a little less black */
+
+  /* ---- Z-index scale for overlays ---- */
+  --z-ui: 10;
+  --z-card: 15;
+  --z-search: 22;
+  --z-backdrop: 25;
+  --z-sheet: 30;
+  --z-modal: 50;
+  --z-toast: 70;
+}
+
+/* ==========================================================================
+   DARK THEME  (set by js/ui-modals.js:  <html data-theme="dark">)
+   Same token names, new values. Text on surfaces stays above 4.5:1.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #070c17;
+  --surface: #111a2b;
+  --surface-2: #17223a;
+  --surface-3: #1e2b46;
+  --ink: #e8eef9;
+  --ink-2: #cbd5e1;
+  --muted: #9aa8bd;
+  --line: #28364f;
+
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, .18);
+  --accent-ink: #93c5fd;
+  --on-accent: #08111f;
+  --btn-bg: #e2e8f0;
+  --btn-fg: #0b1220;
+  --open: #4ade80;
+  --open-soft: rgba(74, 222, 128, .16);
+  --closed: #f87171;
+  --closed-soft: rgba(248, 113, 113, .16);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, .16);
+  --warn-ink: #fcd34d;
+
+  --c-vacant: #64748b;
+
+  --scrim: rgba(2, 6, 15, .5);
+  --scrim-strong: rgba(2, 6, 15, .72);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, .5);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, .6);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, .55);
+  --pin-ring: rgba(226, 232, 240, .92);
+  --shadow-pin: 0 6px 12px rgba(0, 0, 0, .6), 0 0 0 3px var(--pin-ring);
+
+  --floor-base: #1a2437;
+  --floor-tile: rgba(148, 163, 184, .09);
+  --floor-edge: #34425c;
+  --walkway: rgba(96, 165, 250, .38);
+  --slab-front: #2d394f;
+  --slab-front-end: #182030;
+  --slab-left: #3d4b64;
+  --map-bg: radial-gradient(120% 90% at 50% 15%, #1b2640 0%, #101a2e 55%, #0a1220 100%);
+  --cast: rgba(0, 0, 0, .6);
+  --cast-sm: rgba(0, 0, 0, .5);
+
+  --mix-top: #26344c;
+  --mix-top-hi: #34445f;
+  --mix-left: #1a2332;
+  --mix-front: #101826;
+  --mix-lift: #8ea0bb;
+  --mix-deep: #02050c;
+  --mix-ring: #cbd5e1;
+  --dim-top: #1c2638; --dim-left: #172030; --dim-front: #111927; --dim-line: #2a3750;
+  --vac-top: #1e2839; --vac-left: #19222f; --vac-front: #131b28; --vac-a: #1e2839; --vac-b: #172030; --vac-ink: #8392a8;
+
+  --atrium-1: #27446c; --atrium-2: #1a3050;
+  --atrium-top-1: rgba(96, 140, 210, .45); --atrium-top-2: rgba(59, 100, 170, .35); --atrium-ring: rgba(203, 213, 225, .6);
+  --atrium-face: rgba(59, 100, 170, .4); --atrium-side: rgba(47, 84, 150, .55);
+  --fountain-1: #e2ecff; --fountain-2: #7fa8e8; --fountain-3: #3b78d8;
+  --esc-border: #52627c; --esc-a: #3a4860; --esc-b: #232f45;
+
+  --label-bg: rgba(17, 26, 43, .94);
+
+  --me: #3d9bff;
+  --me-ring: #ffffff;
+  --me-glow: rgba(61, 155, 255, .6);
+  --me-cone-1: rgba(90, 175, 255, .7);
+  --me-cone-2: rgba(90, 175, 255, 0);
+  --me-cone-edge: rgba(150, 205, 255, .95);
+  --me-chip-bg: #0b1730; --me-chip-ink: #bfe0ff;
+
+  /* 3D exterior: dark UI -> day scene slightly calmer, night stays deep */
+  --ext-ui-exposure: .88;
+  --ext-ui-lift: 0;
+}

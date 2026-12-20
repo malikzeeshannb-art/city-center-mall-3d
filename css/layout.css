@@ -1,0 +1,292 @@
+/* ==========================================================================
+   css/layout.css
+   Page structure: app shell, header, 3D map viewport, floor switcher,
+   floating My Location button, bottom AI bar.
+   ========================================================================== */
+
+/* ---------- Base + app shell (mobile-first) ---------- */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+svg { display: block; }
+
+.app {
+  position: relative;               /* every overlay is positioned inside it */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--app-max-w);
+  height: 100dvh;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* Bigger screens: the app fills the window (no fixed 768 box). A margin and rounded
+   corners appear from tablet size up; phones stay edge to edge.
+     phone   < 600px : full screen
+     tablet  >= 600px: framed, fills the window
+     laptop  >= 900px: shop details dock to the right (see components.css)
+     desktop >= 1400px: slightly larger text and controls                       */
+@media (min-width: 600px) {
+  :root { --app-gap: clamp(8px, 1.6vw, 28px); }
+  body { align-items: center; padding: var(--app-gap); }
+  .app {
+    width: min(100%, var(--app-max-w));
+    height: calc(100dvh - var(--app-gap) * 2);
+    border-radius: clamp(20px, 2vw, 32px);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+}
+@media (min-width: 1400px) {
+  .app { font-size: 17px; }
+  .header { padding: 16px 24px; }
+  .header h1 { font-size: 22px; }
+  .icon-btn { width: 48px; height: 48px; }
+  .ai-bar { padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); }
+  .ai-form { max-width: 920px; margin-inline: auto; }
+}
+@media (min-width: 1900px) { .app { font-size: 18px; } }
+
+/* ---------- 1. Header ---------- */
+.header {
+  position: relative;
+  z-index: var(--z-ui);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.header h1 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+
+.floor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.floor-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.header-actions { display: flex; align-items: center; flex: none; gap: 8px; }
+.header > div:first-child { min-width: 0; }                      /* long names shrink instead of pushing the buttons out */
+.header h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .header-actions { gap: 4px; } .icon-btn { width: 40px; height: 40px; } .icon-btn.subtle { width: 36px; height: 36px; } }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px; height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn svg { width: 22px; height: 22px; }
+.icon-btn.subtle { width: 40px; height: 40px; color: var(--ink-2); }
+/* theme toggle: moon while light (tap = go dark), sun while dark */
+.theme-toggle .ic-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+/* sound button: speaker with waves when ON, crossed speaker when OFF */
+.sound-toggle .ic-on { display: none; }
+.sound-toggle[aria-pressed="true"] .ic-on { display: block; }
+.sound-toggle[aria-pressed="true"] .ic-off { display: none; }
+.sound-toggle[aria-pressed="true"] { color: var(--accent); }
+.sound-toggle[hidden] { display: none; }
+.icon-btn.subtle svg { width: 20px; height: 20px; }
+.icon-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); }
+
+/* ---------- 2. 3D map viewport ----------
+   .scene     = the viewport (drag / pinch / wheel are handled here)
+   .camera    = zero-size anchor at the centre; JS sets pan/zoom on it
+   .plane     = the floor + 3D blocks, tilted back with perspective/rotateX/rotateZ
+   .pin-plane = same size and same tilt, holds only the pins. It is a separate
+                3D layer drawn after .plane, so pins are never hidden by blocks. */
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--map-bg);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  touch-action: none;               /* we handle drag + pinch ourselves */
+  cursor: grab;
+  transition: opacity .17s ease, transform .17s ease;
+}
+.scene:active { cursor: grabbing; }
+/* wide stage: set by js/map-renderer.js */
+.scene.is-wide {
+  --plane-w: var(--plane-w-wide);
+  --plane-h: var(--plane-h-wide);
+  --map-tilt: var(--map-tilt-wide);
+  --map-rot: var(--map-rot-wide);
+}
+.scene.is-swapping { opacity: 0; transform: scale(.985); }   /* floor change */
+
+.camera {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 0; height: 0;
+  transform: translate(var(--cam-x, 0px), var(--cam-y, 0px)) scale(var(--cam-z, 1));
+}
+.plane, .pin-plane, .me-plane {
+  position: absolute;
+  left: calc(var(--plane-w) / -2);
+  top: calc(var(--plane-h) / -2);
+  width: var(--plane-w);
+  height: var(--plane-h);
+  transform-style: preserve-3d;
+  transform: perspective(var(--map-perspective)) rotateX(var(--map-tilt)) rotateZ(var(--map-rot));
+}
+.pin-plane, .me-plane { pointer-events: none; }   /* .me-plane = live user dot, drawn above the pins */
+.pin-plane .pin { pointer-events: auto; }
+.plane {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--floor-edge);
+  /* tiled floor */
+  background-color: var(--floor-base);
+  background-image:
+    linear-gradient(var(--floor-tile) 1px, transparent 1px),
+    linear-gradient(90deg, var(--floor-tile) 1px, transparent 1px);
+  background-size: 5% 3.34%;
+}
+
+/* ---------- 2b. View modes: 3D exterior <-> floor map ----------
+   .map.is-exterior shows the Three.js layer (.exterior) and hides the floor
+   scene. The floor scene keeps its size (opacity / visibility only), so the
+   camera maths in map-renderer.js still works while it is hidden. */
+.exterior {
+  position: absolute;
+  inset: 0;
+  touch-action: none;               /* js/scene-3d.js handles drag / pinch / wheel */
+  cursor: grab;
+  background: var(--map-bg);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.exterior:active { cursor: grabbing; }
+.exterior canvas { display: block; width: 100%; height: 100%; }
+.map.is-exterior .exterior { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s ease; }
+.map.is-exterior .scene { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s linear .3s; }
+
+/* in the exterior no floor is "current": keep the buttons usable but not highlighted */
+.map.is-exterior .floor-btn[aria-pressed="true"] { background: transparent; color: var(--muted); }
+
+/* ---------- 3. Floor switcher (vertical, thumb zone) ---------- */
+.floor-switcher {
+  position: absolute;
+  right: 12px;
+  bottom: 84px;                     /* sits above the My Location button */
+  z-index: var(--z-ui);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.floor-btn {
+  width: 40px; height: 40px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s, color .15s;
+}
+.floor-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- 4. Floating "My Location" button ---------- */
+.loc-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: var(--z-ui);
+  display: grid;
+  place-items: center;
+  width: 52px; height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-md);
+  -webkit-tap-highlight-color: transparent;
+}
+.loc-btn svg { width: 24px; height: 24px; }
+.loc-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- 5. Bottom AI bar ---------- */
+.ai-bar {
+  position: relative;
+  z-index: var(--z-ui);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.ai-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface-2);
+  transition: border-color .15s, background .15s;
+}
+.ai-form:focus-within { border-color: var(--accent); background: var(--surface); }
+.ai-spark { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.ai-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;                  /* 16px stops iOS zoom-on-focus */
+  color: var(--ink);
+  outline: none;
+}
+::placeholder { color: var(--muted); opacity: 1; }
+.ai-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px; height: 38px;
+  border: 0;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.ai-btn svg { width: 20px; height: 20px; }
+.ai-btn.mic { background: transparent; color: var(--muted); }
+.ai-btn.send { background: var(--accent); color: var(--on-accent); }
+.ai-btn.send:disabled { background: var(--line); color: var(--muted); cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

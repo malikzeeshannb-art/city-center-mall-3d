@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <title>Area Map – City Center Mall | Interactive 3D Indoor Map</title>
+
+  <!-- SEO (sample project). Replace the example.com URLs with the real address when you publish. -->
+  <meta name="description" content="City Center Mall is a sample interactive 3D indoor map: explore floors, find shops, food, parking and services, and ask the built-in assistant for step-by-step directions. Designed by Malik Zeeshan.">
+  <meta name="keywords" content="interactive 3D map, indoor map, mall directory, wayfinding, web app, portfolio project, Malik Zeeshan">
+  <meta name="author" content="Malik Zeeshan">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://example.com/area-map/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Area Map">
+  <meta property="og:title" content="City Center Mall – Interactive 3D Indoor Map">
+  <meta property="og:description" content="Explore a sample 3D mall: floors, shops, parking and a smart assistant with step-by-step directions. Designed by Malik Zeeshan.">
+  <meta property="og:url" content="https://example.com/area-map/">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="City Center Mall – Interactive 3D Indoor Map">
+  <meta name="twitter:description" content="A sample interactive 3D indoor map with a smart assistant. Designed by Malik Zeeshan.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://example.com/area-map/#app",
+        "name": "Area Map – City Center Mall",
+        "description": "Sample interactive 3D indoor map with floor switcher, search, and a step-by-step directions assistant.",
+        "url": "https://example.com/area-map/",
+        "applicationCategory": "NavigationApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "inLanguage": "en",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@id": "https://example.com/area-map/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://example.com/area-map/#author",
+        "name": "Malik Zeeshan",
+        "jobTitle": "Web developer",
+        "email": "mailto:malikzeeshannb@gmail.com",
+        "sameAs": ["https://github.com/malikzeeshannb-art"]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Theme: always the Day / Light theme unless the visitor picks Dark with the toggle (that choice is
+       remembered). No clock, no device setting: nothing switches the theme by itself.
+       Applied before the first paint. The same logic, with the toggle, lives in js/ui-modals.js. -->
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("am-theme-v2"); } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+
+<body>
+<!-- Welcome splash: pure CSS, plays once, never blocks input (see css/components.css, js/ui-modals.js) -->
+<div class="welcome" id="welcome" aria-hidden="true">
+  <div class="welcome-card">
+    <div class="welcome-title" id="welcomeTitle">City Center Mall</div>
+    <div class="welcome-sub">Interactive 3D Experience • Designed by Malik Zeeshan</div>
+  </div>
+</div>
+<div class="app" id="app">
+
+  <!-- 1. TOP HEADER BAR -->
+  <header class="header">
+    <div>
+      <h1>City Center Mall</h1>
+      <span class="floor-badge" id="floorBadge">Ground Floor</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn subtle theme-toggle" id="themeBtn" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+        <span class="ic-moon" data-icon="moon"></span><span class="ic-sun" data-icon="sun"></span>
+      </button>
+      <!-- Ambient sound (js/ambient-audio.js). Shown on the 3D exterior only. -->
+      <button class="icon-btn subtle sound-toggle" id="soundBtn" type="button" aria-label="Turn ambient sound on" aria-pressed="false" hidden>
+        <span class="ic-on" data-icon="volume"></span><span class="ic-off" data-icon="volume-off"></span>
+      </button>
+      <button class="icon-btn subtle" id="shareBtn" type="button" aria-label="Share and QR code" aria-haspopup="dialog">
+        <span data-icon="qr"></span>
+      </button>
+      <button class="icon-btn" id="searchToggle" type="button" aria-label="Search and filter" aria-expanded="false" aria-controls="searchPanel">
+        <span data-icon="search"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. MAP AREA -->
+  <main class="map" id="map">
+
+    <!-- 3D scene: camera (pan/zoom) holds two identically tilted layers:
+         plane = floor + 3D blocks, pin-plane = round pins (always drawn on top) -->
+    <div class="scene" id="scene">
+      <div class="camera" id="camera">
+        <div class="plane" id="plane" aria-label="Floor map"></div>
+        <div class="pin-plane" id="pinPlane"></div>
+      </div>
+    </div>
+
+    <!-- 3D exterior view (Three.js canvas is added here by js/scene-3d.js) -->
+    <div class="exterior" id="exterior" role="img" aria-label="3D view of the building exterior"></div>
+
+    <!-- View switch: 3D exterior <-> floor map. Hidden when the facility has no exterior. -->
+    <div class="view-toggle" id="viewToggle" role="group" aria-label="Map view" hidden>
+      <button type="button" data-view="exterior" aria-pressed="false">3D Exterior</button>
+      <button type="button" data-view="floor" aria-pressed="false">Floor Map</button>
+    </div>
+    <button class="enter-cta" id="enterFloor" type="button" hidden>
+      Enter Floor Map <span aria-hidden="true">&rarr;</span>
+    </button>
+
+    <!-- Search / filter panel -->
+    <section class="search-panel" id="searchPanel" aria-label="Search and filter" inert>
+      <input class="search-input" id="searchInput" type="search" placeholder="Search stores, food, services" autocomplete="off">
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <p class="filter-hint" id="filterHint"></p>
+    </section>
+
+    <!-- AI chat card (demo assistant) -->
+    <section class="ai-card" id="aiCard" aria-live="polite" aria-label="Area Assistant">
+      <div class="ai-card-top">
+        <span data-icon="sparkle"></span>
+        <strong>Area Assistant</strong>
+        <span class="mock-tag">Demo</span>
+        <span class="spacer"></span>
+        <button class="ai-close" id="aiClose" type="button" aria-label="Close chat"><span data-icon="close"></span></button>
+      </div>
+      <div class="ai-thread" id="aiThread"></div>
+    </section>
+
+    <!-- 3. FLOOR SWITCHER -->
+    <nav class="floor-switcher" id="floorSwitcher" aria-label="Choose floor"></nav>
+
+    <!-- 4. FLOATING MY LOCATION BUTTON -->
+    <button class="loc-btn" id="locBtn" type="button" aria-label="My location" aria-pressed="false">
+      <span data-icon="locate"></span>
+    </button>
+
+    <!-- "You moved to another floor" prompt (from the sensors module) -->
+    <div class="floor-prompt" id="floorPrompt" role="status" aria-live="polite" inert>
+      <p id="floorPromptText"></p>
+      <div class="floor-prompt-actions">
+        <button type="button" class="fp-btn primary" id="floorPromptYes">Switch</button>
+        <button type="button" class="fp-btn" id="floorPromptNo">Not now</button>
+      </div>
+    </div>
+
+    <!-- Shop detail bottom sheet -->
+    <div class="backdrop" id="backdrop"></div>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" inert>
+      <button class="sheet-handle" id="sheetHandle" type="button" aria-label="Close details"></button>
+      <div class="sheet-scroll">
+        <div class="gallery-wrap">
+          <div class="carousel" id="gallery" role="region" aria-roledescription="carousel" aria-label="Photos"></div>
+        </div>
+
+        <div class="sheet-head">
+          <div class="sheet-icon" id="sheetIcon"></div>
+          <div class="sheet-title">
+            <h2 id="sheetName"></h2>
+            <div class="sheet-badges">
+              <span class="badge-cat" id="sheetCat"></span>
+              <span class="status" id="sheetStatus"></span>
+            </div>
+          </div>
+          <button class="sheet-close" id="sheetClose" type="button" aria-label="Close"><span data-icon="close"></span></button>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Floor</dt><dd id="sheetFloor"></dd></div>
+          <div><dt>Unit</dt><dd id="sheetUnit"></dd></div>
+          <div><dt>Hours</dt><dd id="sheetHours"></dd></div>
+        </dl>
+        <p class="status-line" id="sheetStatusLine"></p>
+        <p class="hours-note" id="sheetHoursNote" hidden></p>
+        <div class="sheet-notice" id="sheetNotice" role="note" hidden><span data-icon="info"></span><p id="sheetNoticeText"></p></div>
+
+        <p class="sheet-desc" id="sheetDesc"></p>
+
+        <button class="wa-btn" id="sheetWA" type="button"><svg class="wa-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.52.146-.181.194-.3.297-.5.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.18 2.095 3.195 5.076 4.483.709.3 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.696.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Inquire on WhatsApp</button>
+        <p class="sheet-note" id="sheetNote" hidden>Public facility, no inquiry needed.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. BOTTOM AI BAR -->
+  <footer class="ai-bar">
+    <form class="ai-form" id="aiForm" autocomplete="off">
+      <span class="ai-spark" data-icon="sparkle"></span>
+      <input class="ai-input" id="aiInput" type="text" placeholder="Ask about the mall..." aria-label="Ask the assistant">
+      <button class="ai-btn mic" type="button" id="micBtn" aria-label="Voice input"><span data-icon="mic"></span></button>
+      <button class="ai-btn send" type="submit" id="sendBtn" aria-label="Send" disabled><span data-icon="send"></span></button>
+    </form>
+  </footer>
+
+  <!-- "My Location" unsupported-device modal -->
+  <div class="modal" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locTitle" inert>
+    <div class="modal-card">
+      <div class="modal-icon"><span data-icon="warning"></span></div>
+      <span class="modal-tag" id="locTag">GPS out of track</span>
+      <h2 id="locTitle">Your device does not support some features in this web app</h2>
+      <p class="modal-notice">Your device does not support floor detection features &amp; some other features in this website so you have to manually choose the floor when you are inside the gym / shopping mall / hospital / parking.</p>
+      <button class="modal-ok" id="locOk" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- Share / QR modal (for the business owner) -->
+  <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" inert>
+    <div class="modal-card share-card">
+      <button class="share-x" id="shareClose" type="button" aria-label="Close"><span data-icon="close"></span></button>
+      <h2 id="shareTitle">Share this map</h2>
+      <p class="share-sub" id="shareName"></p>
+      <div class="qr-box" id="qrBox"></div>
+      <p class="qr-hint">Scan to open the map. Print it for the entrance.</p>
+      <div class="link-row">
+        <input class="link-input" id="shareUrl" type="text" readonly aria-label="Direct link to this map">
+        <button class="copy-btn" id="copyBtn" type="button"><span data-icon="copy"></span><span id="copyLabel">Copy link</span></button>
+      </div>
+      <p class="share-note" id="shareNote" hidden>This is a local file address. Once the app is hosted online, the link and QR code use the online address automatically.</p>
+      <div class="share-actions">
+        <a class="share-act" id="shareWA" href="#" target="_blank" rel="noopener"><svg class="wa-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.52.146-.181.194-.3.297-.5.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.18 2.095 3.195 5.076 4.483.709.3 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.696.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>WhatsApp</a>
+        <button class="share-act" id="qrDownload" type="button"><span data-icon="download"></span>Download QR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<!-- Classic scripts (no bundler needed, works from file://). Order matters.
+     HOW TO EXTEND (details in ARCHITECTURE.md):
+       new facility  -> copy data/gym-data.js, register it, add one <script> BEFORE facility-loader.js
+       new sensor / widget / feature -> its own js/<name>.js added AFTER ui-modals.js: read
+                        window.AreaMap, listen with AreaMap.bus.on(...), publish AreaMap.<name>
+       3D .glb model -> add GLTFLoader.js after three.min.js, then AreaMap.scene3d.loadModel(...)
+       real sound files -> AreaMap.audio.addLayer("traffic", "audio/traffic.mp3")        -->
+<script src="data/mall-data.js" defer></script>
+<script src="data/mall-knowledge.js" defer></script>
+<script src="data/gym-data.js" defer></script>
+<script src="js/facility-loader.js" defer></script>
+<script src="js/qr.js" defer></script>
+<!-- Three.js r128 (only needed for the 3D exterior; the floor map works without it) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer crossorigin="anonymous"></script>
+<!-- GLTFLoader + glow (bloom) add-ons for Three r128, kept local; harmless if Three did not load -->
+<script src="vendor/three-addons.js" defer></script>
+<script src="js/scene-life.js" defer></script>
+<script src="js/scene-3d.js" defer></script>
+<script src="js/map-renderer.js" defer></script>
+<script src="js/unit-images.js" defer></script>
+<script src="js/ui-modals.js" defer></script>
+<script src="js/sensors.js" defer></script>
+<script src="js/ambient-audio.js" defer></script>
+<script src="js/ai-nlu.js" defer></script>
+<script src="js/ai-focus.js" defer></script>
+<script src="js/ai-config.js" defer></script>
+<script src="js/ai-gemini.js" defer></script>
+<script src="js/ai-mock.js" defer></script>
+<script src="js/voice-input.js" defer></script>
+</body>
+</html>
