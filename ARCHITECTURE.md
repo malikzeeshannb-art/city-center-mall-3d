@@ -56,4 +56,4 @@ Modules talk through `AreaMap.bus` (`on` / `emit`) and publish their API as `Are
 - **Step-by-step navigation**: `navSteps` in `ai-mock.js` (called from `ai-focus.js` directions and from "how do I get to X"). Switches the map to the destination floor/pin.
 - **Typing placeholder**: texts in `MALL.ai.placeholders`; logic in `js/ui-modals.js` (section 6); styles at the end of `css/components.css`. Pauses on focus/typing/hidden tab/voice; static under reduced motion.
 - **Welcome splash**: `#welcome` in `index.html`, CSS animation (~2.6 s) in `components.css`, removed by `ui-modals.js`. Never captures pointer events.
-- **SEO**: meta, Open Graph, Twitter Card, canonical (placeholder `example.com`) and JSON-LD in `index.html` `<head>`.
+- **SEO**: meta, Open Graph, Twitter Card, canonical (placeholder `https://malikzeeshannb-art.github.io/city-center-mall-3d/`) and JSON-LD in `index.html` `<head>`.
