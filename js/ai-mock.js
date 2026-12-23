@@ -532,7 +532,7 @@
     const startLabel = st ? st[1] : (sf === "GF" ? "the Main Entrance" : "where your map is now");
     const diff = floorIdx(u.floorId) - floorIdx(sf), n = Math.abs(diff), dir = diff > 0 ? "up" : "down";
     const accessible = test(q, /\b(wheelchair|stroller|pram|lift|elevator|disabled|elderly|accessible)\b/);
-    const kind = accessible ? "Lift" : "Escalator";
+    const kind = !accessible && test(q, /\b(escalator|escalators|stairs)\b/) ? "Escalator" : "Lift";   /* lift by default: works for everyone */
     const nb = neighbour(u), fN = D.getFloor(u.floorId);
     const lines = [`Here is how to get to ${bold(u.name)} (${onFloor(fN)}, unit ${u.no}):`, `1. Start: ${startLabel}, ${fnm(sf)}.`];
     let ref;
@@ -577,13 +577,13 @@
     /* "where is this mall / who made this?" -> the demo + portfolio pitch (never changes the topic lock) */
     if (T && T.id === "about") { const keep = F && F.get(); return { text: T.a(kbCtx), must: ABOUT_MUST, chips: keep ? ["Is it open now?"] : SUGGEST, focus: keep || null }; }
     /* a shop's phone / WhatsApp number comes together with its opening hours */
-    if (CONTACT_Q.test(q) && !/\b(unit|floor|shop|room|table|house) (number|no)\b/.test(q)) {
+    if (CONTACT_Q.test(q) && !/\b(unit|floor|shop|room|table|house) (number|no)\b/.test(q) && !/\b(lost|lose|losing|forgot|forgotten|left|found|missing)\b/.test(q)) {
       const who = named ? top0.u : (F && F.get()) || (mall.last && /\b(it|its|they|them|their|this|that|there)\b/.test(q) ? mall.last : null);
       if (who) return contactAnswer(who);
     }
     /* step-by-step guidance */
     if (NAV_Q.test(q) && !/\b(nearest|closest|nearby)\b/.test(q)) {
-      const who = named ? top0.u : (F && F.get() && /\b(it|there|this|that|them)\b/.test(q) ? F.get() : null) || (!named && mall.last && /\b(it|there|this|that)\b/.test(q) ? mall.last : null);
+      const who = (F && F.get() && /\b(it|there|this|that|them)\b/.test(q) ? F.get() : null) || (named ? top0.u : null) || (!named && mall.last && /\b(it|there|this|that)\b/.test(q) ? mall.last : null);
       if (who) return navSteps(who, q);
     }
     if (T && T.id === "mallhours") {

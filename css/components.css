@@ -282,14 +282,14 @@
    3. SEARCH / FILTER PANEL
    ========================================================================== */
 .search-panel {
-  position: absolute; top: 0; left: 0; right: 0;
+  position: absolute; top: var(--hdr-h); left: 0; right: 0;
   z-index: var(--z-search);
   padding: 12px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   border-radius: 0 0 20px 20px;
   box-shadow: var(--shadow-md);
-  transform: translateY(-110%);
+  transform: translateY(calc(-100% - var(--hdr-h) - 24px));
   transition: transform .25s ease;
 }
 .search-panel.open { transform: translateY(0); }
@@ -526,7 +526,7 @@
    6. AI RESPONSE CARD (mock)
    ========================================================================== */
 .ai-card {
-  position: absolute; top: 12px; left: 12px; right: 12px;
+  position: absolute; top: calc(var(--hdr-h) + 4px); left: 12px; right: 12px;
   max-width: 560px; margin-inline: auto;
   z-index: var(--z-card);
   padding: 12px 14px;
@@ -534,7 +534,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-md);
-  transform: translateY(-140%);
+  transform: translateY(calc(-100% - var(--hdr-h) - 24px));
   transition: transform .3s var(--ease);
 }
 .ai-card.open { transform: translateY(0); }
@@ -560,7 +560,7 @@
    7. TOAST
    ========================================================================== */
 .toast {
-  position: absolute; left: 50%; bottom: 96px;
+  position: absolute; left: 50%; bottom: calc(var(--bar-h) + 96px);
   z-index: var(--z-toast);
   max-width: 80%;
   padding: 10px 16px;
@@ -577,14 +577,14 @@
    8. FLOOR-CHANGE PROMPT (from js/sensors.js) + tracking state
    ========================================================================== */
 .floor-prompt {
-  position: absolute; left: 12px; right: 76px; bottom: 16px;
+  position: absolute; left: 12px; right: 76px; bottom: calc(var(--bar-h) + 16px);
   z-index: var(--z-card);
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-md);
-  transform: translateY(150%);
+  transform: translateY(calc(100% + var(--bar-h) + 40px));
   transition: transform .3s var(--ease);
 }
 .floor-prompt.open { transform: translateY(0); }
@@ -744,7 +744,7 @@
    and stays readable on the day and the night scene.
    ========================================================================== */
 .view-toggle {
-  position: absolute; top: 12px; left: 12px;
+  position: absolute; top: calc(var(--hdr-h) + 4px); left: 12px;
   z-index: var(--z-ui);
   display: flex; gap: 2px;
   padding: 3px;
@@ -768,7 +768,7 @@
 .view-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 .enter-cta {
-  position: absolute; left: 50%; bottom: 22px;
+  position: absolute; left: 50%; bottom: calc(var(--bar-h) + 22px);
   z-index: var(--z-ui);
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 48px;
@@ -832,10 +832,10 @@
   .carousel { max-height: 300px; }
   .backdrop { background: transparent; pointer-events: none; }       /* map stays usable beside the panel */
   .backdrop.open { pointer-events: none; }
-  .search-panel { max-width: 640px; right: auto; left: 16px; top: 12px; border-radius: 20px; border: 1px solid var(--line); transform: translateY(-130%); }
+  .search-panel { max-width: 640px; right: auto; left: 16px; top: calc(var(--hdr-h) + 4px); border-radius: 20px; border: 1px solid var(--line); transform: translateY(calc(-100% - var(--hdr-h) - 24px)); }
   .search-panel.open { transform: translateY(0); }
   .ai-card { left: 16px; right: auto; margin-inline: 0; width: min(480px, 42vw); max-width: none; }
-  .floor-switcher { right: 20px; bottom: 96px; }
+  .floor-switcher { right: 20px; bottom: calc(var(--bar-h) + 96px); }
 }
 @media (min-width: 1400px) {
   .ai-card { width: 520px; }
@@ -847,68 +847,101 @@
 }
 
 /* ==========================================================================
-   LIQUID GLASS (iOS 26 style) for every floating surface: details sheet,
-   assistant window, search panel, floor switcher, pop-ups, toast.
-   Frosted blur + saturation, bright top / edge light, soft inner glow,
-   a little depth shadow, and a springy open. Text stays on a solid-enough
-   tint so it stays sharp. Browsers without backdrop-filter get the plain
-   surface colour (the @supports block).
+   LIQUID GLASS: CLEAR / LOW-TINT (iOS 26 "Clear" look)
+   Floating controls are almost see-through (tint .06-.10 light, .12-.18 dark) with a small blur,
+   so the 3D scene stays readable behind them. Depth comes from the edge, not from frost:
+   a crisp translucent border, a top specular line, a bottom inner shade and a soft drop shadow.
+   Tokens: css/variables.css (--cg-*). Big reading panels use --cg-tint-read (slightly higher).
    ========================================================================== */
-:root {
-  --glass-bg: rgba(255, 255, 255, .62);
-  --glass-bg-strong: rgba(255, 255, 255, .78);
-  --glass-edge: rgba(255, 255, 255, .55);
-  --glass-edge-dark: rgba(15, 23, 42, .08);
-  --glass-shadow: 0 18px 50px rgba(15, 23, 42, .18), 0 2px 8px rgba(15, 23, 42, .08);
-  --spring: cubic-bezier(.34, 1.4, .5, 1);
+:root { --spring: cubic-bezier(.34, 1.4, .5, 1); --glass-bg: var(--cg-tint); --glass-bg-strong: var(--cg-tint-read); --glass-edge: var(--cg-edge); --glass-edge-dark: rgba(0, 0, 0, .12); }
+
+/* 1) every floating surface */
+.icon-btn, .loc-btn, .floor-switcher, .view-toggle, .ai-bar .ai-form, .toast, .floor-prompt, .sheet-notice,
+.ai-action, .fp-btn, .sheet-close, .share-x, .search-panel, .ai-card, .sheet, .modal-card {
+  background: var(--cg-tint);
+  border: 1px solid var(--cg-edge);
+  box-shadow: var(--cg-drop), var(--cg-hi), var(--cg-inner);
+  -webkit-backdrop-filter: var(--cg-blur);
+  backdrop-filter: var(--cg-blur);
 }
-:root[data-theme="dark"] {
-  --glass-bg: rgba(24, 34, 56, .6);
-  --glass-bg-strong: rgba(24, 34, 56, .78);
-  --glass-edge: rgba(255, 255, 255, .22);
-  --glass-edge-dark: rgba(0, 0, 0, .35);
-  --glass-shadow: 0 18px 50px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .35);
-}
-.sheet, .ai-card, .search-panel, .floor-switcher, .floor-prompt, .modal-card, .toast, .view-toggle, .ai-bar .ai-form, .sheet-notice {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-edge);
-  box-shadow:
-    var(--glass-shadow),
-    inset 0 1.5px 0 rgba(255, 255, 255, .75),             /* specular light along the top edge */
-    inset 0 -1px 0 var(--glass-edge-dark),
-    inset 0 0 22px rgba(255, 255, 255, .12);              /* soft inner glow */
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-}
-:root[data-theme="dark"] .sheet, :root[data-theme="dark"] .ai-card, :root[data-theme="dark"] .search-panel, :root[data-theme="dark"] .floor-switcher,
-:root[data-theme="dark"] .modal-card, :root[data-theme="dark"] .floor-prompt, :root[data-theme="dark"] .toast {
-  box-shadow: var(--glass-shadow), inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 var(--glass-edge-dark), inset 0 0 22px rgba(255, 255, 255, .05);
-}
-.sheet { border-radius: 28px 28px 0 0; border-bottom: 0; background: var(--glass-bg-strong); }
-.ai-card, .search-panel { border-radius: 24px; background: var(--glass-bg-strong); }
+/* 2) big reading panels: a little more tint so paragraphs stay crisp */
+.sheet, .ai-card, .search-panel, .modal-card, .floor-prompt { background: var(--cg-tint-read); }
+.sheet { border-radius: 28px 28px 0 0; border-bottom: 0; }
+.ai-card, .search-panel { border-radius: 24px; }
+.modal-card { border-radius: 28px; }
 .floor-switcher { border-radius: 999px; }
-.modal-card { border-radius: 28px; background: var(--glass-bg-strong); }
 .toast { color: var(--ink); border-radius: 999px; }
-/* a glossy sweep on the very top of big panels, like light catching the glass */
+.sheet-notice { background: var(--cg-tint-read); }
+
+/* 3) legibility over bright sky / sea AND dark roads / buildings */
+.icon-btn, .loc-btn, .floor-btn, .view-toggle button, .ai-btn.mic, .toast { text-shadow: var(--cg-text-shadow); }
+.icon-btn svg, .loc-btn svg, .ai-btn svg, .ai-spark { filter: var(--cg-icon-shadow); }
+.icon-btn.subtle, .floor-btn, .view-toggle button, .ai-btn.mic { color: var(--ink); }
+.ai-input { text-shadow: var(--cg-text-shadow); }
+.ai-input::placeholder { color: var(--ink); opacity: .72; text-shadow: var(--cg-text-shadow); }
+.ai-input:focus::placeholder { opacity: .42; }
+.sheet, .ai-card, .search-panel, .modal-card { text-shadow: var(--cg-text-shadow); }
+.sheet button, .ai-card button, .search-panel button, .modal-card button { text-shadow: none; }
+
+/* 3b) soft scrims behind the floating header and chat bar: keep dark titles / placeholder readable
+   over dark buildings and roads (and light ones over bright sky) without making any control opaque */
+.header::before, .ai-bar::before {
+  content: ""; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none;
+}
+:root:not([data-theme="dark"]) .header::before, :root:not([data-theme="dark"]) .ai-bar::before { display: none; }
+.header::before { top: 0; bottom: -18px; background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .28) 55%, rgba(255, 255, 255, 0)); }
+.ai-bar::before { bottom: 0; top: -18px; background: linear-gradient(0deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .28) 55%, rgba(255, 255, 255, 0)); }
+:root[data-theme="dark"] .header::before { background: linear-gradient(180deg, rgba(6, 10, 20, .6), rgba(6, 10, 20, .28) 55%, rgba(6, 10, 20, 0)); }
+:root[data-theme="dark"] .ai-bar::before { background: linear-gradient(0deg, rgba(6, 10, 20, .6), rgba(6, 10, 20, .28) 55%, rgba(6, 10, 20, 0)); }
+
+/* 3c) light theme: the title block gets its own small glass capsule so dark text never sits on a dark scene */
+:root:not([data-theme="dark"]) .header > div:first-child {
+  align-self: flex-start; padding: 8px 14px 8px; border-radius: 18px;
+  background: var(--cg-tint); border: 1px solid var(--cg-edge);
+  box-shadow: var(--cg-drop), var(--cg-hi), var(--cg-inner);
+  -webkit-backdrop-filter: var(--cg-blur); backdrop-filter: var(--cg-blur);
+}
+
+/* 4) active / selected: clearly visible, but the rest of the bar stays clear */
+.floor-btn[aria-pressed="true"], .view-toggle button[aria-pressed="true"], .loc-btn[aria-pressed="true"], .loc-btn.is-tracking, .fp-btn.primary {
+  background: var(--cg-active); color: var(--on-accent); text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 1px rgba(0, 0, 0, .18), 0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.ai-btn.send { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 1px rgba(0, 0, 0, .18); }
+.icon-btn[aria-expanded="true"] { background: var(--cg-active); color: var(--on-accent); border-color: var(--cg-edge); }
+.ai-bar .ai-form:focus-within { border-color: var(--accent); box-shadow: var(--cg-drop), var(--cg-hi), var(--cg-inner), 0 0 0 3px var(--accent-soft); }
+.map.is-exterior .floor-btn[aria-pressed="true"] { background: transparent; color: var(--ink); box-shadow: none; }
+
+/* 5) a faint glossy sweep on big panels (specular), very light */
 .sheet::before, .ai-card::before, .search-panel::before {
-  content: ""; position: absolute; inset: 0 0 auto 0; height: 46%; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0));
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 40%; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0));
   mask-image: linear-gradient(180deg, #000, transparent); -webkit-mask-image: linear-gradient(180deg, #000, transparent);
 }
-:root[data-theme="dark"] .sheet::before, :root[data-theme="dark"] .ai-card::before, :root[data-theme="dark"] .search-panel::before { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0)); }
+:root[data-theme="dark"] .sheet::before, :root[data-theme="dark"] .ai-card::before, :root[data-theme="dark"] .search-panel::before { background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0)); }
 .sheet > *, .ai-card > *, .search-panel > * { position: relative; }
-/* buttons and bubbles inside glass */
-.ai-action, .fp-btn, .sheet-close, .share-x { background: var(--glass-bg-strong); border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+
 /* springy open / close */
 .sheet { transition: transform .5s var(--spring); }
 .ai-card { transition: transform .45s var(--spring), opacity .25s; }
 .search-panel { transition: transform .45s var(--spring), opacity .25s; }
 .modal-card { transition: transform .45s var(--spring); }
 @media (prefers-reduced-motion: reduce) { .sheet, .ai-card, .search-panel, .modal-card { transition-duration: .01s; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sheet, .ai-card, .search-panel, .floor-switcher, .floor-prompt, .modal-card, .toast, .view-toggle, .ai-bar .ai-form { background: var(--surface); }
-}
 
+/* 6) browser safety: no backdrop-filter -> a stronger tint so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .icon-btn, .loc-btn, .floor-switcher, .view-toggle, .ai-bar .ai-form, .toast, .floor-prompt, .sheet-notice,
+  .ai-action, .fp-btn, .sheet-close, .share-x, .search-panel, .ai-card, .sheet, .modal-card { background: var(--cg-tint-fallback); }
+}
+/* 7) reduced transparency: solid surfaces, no blur */
+@media (prefers-reduced-transparency: reduce) {
+  .icon-btn, .loc-btn, .floor-switcher, .view-toggle, .ai-bar .ai-form, .toast, .floor-prompt, .sheet-notice,
+  .ai-action, .fp-btn, .sheet-close, .share-x, .search-panel, .ai-card, .sheet, .modal-card {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none;
+  }
+  .sheet::before, .ai-card::before, .search-panel::before { display: none; }
+  .welcome { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 /* ===== Welcome splash (once per load, ~2.6 s, never blocks input) ===== */
 .welcome {
@@ -936,6 +969,4 @@
   @keyframes welcomeFadeRM { 0%, 85% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
 }
 
-/* ===== AI bar: typing placeholder (low opacity, set by js/ui-modals.js) ===== */
-.ai-input::placeholder { opacity: .5; transition: opacity .2s; }
-.ai-input:focus::placeholder { opacity: .35; }
+/* ===== AI bar: typing placeholder: see the Clear Glass block above (opacity .62, text-shadow) ===== */

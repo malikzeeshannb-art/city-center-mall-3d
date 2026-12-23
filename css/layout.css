@@ -58,16 +58,18 @@ svg { display: block; }
 
 /* ---------- 1. Header ---------- */
 .header {
-  position: relative;
+  position: absolute; top: 0; left: 0; right: 0;     /* floats over the map: clear glass, the scene shows behind */
   z-index: var(--z-ui);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: transparent;
+  pointer-events: none;                              /* only the title and the buttons catch taps */
 }
+.header > * { pointer-events: auto; }
+.header h1, .floor-badge { text-shadow: var(--cg-text-shadow); }
 .header h1 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 
 .floor-badge {
@@ -121,8 +123,7 @@ svg { display: block; }
    .pin-plane = same size and same tilt, holds only the pins. It is a separate
                 3D layer drawn after .plane, so pins are never hidden by blocks. */
 .map {
-  position: relative;
-  flex: 1;
+  position: absolute; inset: 0;                      /* full height: header and chat bar float on top of it */
   min-height: 0;
   overflow: hidden;
   background: var(--map-bg);
@@ -243,12 +244,13 @@ svg { display: block; }
 
 /* ---------- 5. Bottom AI bar ---------- */
 .ai-bar {
-  position: relative;
+  position: absolute; left: 0; right: 0; bottom: 0;
   z-index: var(--z-ui);
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  background: transparent;
+  pointer-events: none;
 }
+.ai-bar > * { pointer-events: auto; }
 .ai-form {
   display: flex;
   align-items: center;
