@@ -970,3 +970,76 @@
 }
 
 /* ===== AI bar: typing placeholder: see the Clear Glass block above (opacity .62, text-shadow) ===== */
+
+
+/* ==========================================================================
+   LIQUID GLASS "STUCK TO THE BACKGROUND" + FULLY RESPONSIVE (phone, rotate, tablet)
+   ========================================================================== */
+/* A. colour-absorbing glass: strong saturate in --cg-blur lifts the colours behind each control; a diagonal
+      sheen and an inner rim light give the lens-edge look of iOS 26 buttons and notification cards. */
+.icon-btn, .loc-btn, .floor-switcher, .view-toggle, .ai-bar .ai-form, .toast {
+  background-image: var(--cg-sheen);
+  box-shadow: var(--cg-drop), var(--cg-hi), var(--cg-inner), var(--cg-glow);
+}
+:root[data-theme="dark"] .icon-btn, :root[data-theme="dark"] .loc-btn { background-color: rgba(16, 20, 28, .30); }
+.sheet, .ai-card, .search-panel, .modal-card { box-shadow: var(--cg-drop), var(--cg-hi), var(--cg-inner), var(--cg-glow); }
+.floor-btn[aria-pressed="true"], .view-toggle button[aria-pressed="true"] { background-image: var(--cg-sheen); }
+
+/* B. every overlay can scroll instead of running off a short screen */
+.ai-card, .search-panel { max-height: calc(100% - var(--hdr-h) - var(--bar-h) - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.sheet { max-height: min(72%, calc(100dvh - var(--hdr-h) - 12px)); }
+
+/* C. phones held sideways (short screens): compact header + bar, floors on the right,
+      My Location beside the chat bar, shop details as a side panel */
+@media (max-height: 520px) {
+  :root { --hdr-h: calc(50px + env(safe-area-inset-top)); --bar-h: calc(56px + env(safe-area-inset-bottom)); }
+  .header { padding-top: calc(5px + env(safe-area-inset-top)); padding-bottom: 5px; align-items: center; }
+  .header > div:first-child { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 16px; }
+  :root[data-theme="dark"] .header > div:first-child { padding: 0; }
+  .header h1 { font-size: 16px; }
+  .floor-badge { font-size: 11px; padding: 2px 8px; }
+  .header-actions { gap: 6px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .header::before { bottom: 0; }
+  .view-toggle { top: calc(var(--hdr-h) + 2px); }
+  .view-toggle button { min-height: 32px; font-size: 13px; }
+  .floor-switcher { top: calc(var(--hdr-h) + 2px); bottom: auto; padding: 4px; gap: 2px; }
+  .floor-btn { width: 32px; height: 32px; font-size: 12px; }
+  .loc-btn { width: 44px; height: 44px; bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  .ai-bar { padding: 6px calc(64px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+  .ai-bar::before { top: -8px; }
+  .enter-cta { bottom: calc(var(--bar-h) + 8px); min-height: 40px; padding: 0 18px; }
+  .ai-card { left: calc(12px + env(safe-area-inset-left)); right: auto; margin-inline: 0; width: min(54%, 480px); }
+  .search-panel { left: calc(12px + env(safe-area-inset-left)); right: auto; width: min(62%, 560px); border-radius: 20px; }
+}
+@media (max-height: 520px) and (max-width: 899px) {
+  .sheet {
+    left: auto; right: 0; top: var(--hdr-h); bottom: 0; width: min(50%, 440px); max-width: none; max-height: none; margin: 0;
+    border-radius: 24px 0 0 0; border-bottom: 1px solid var(--cg-edge); transform: translateX(105%);
+  }
+  .sheet.open { transform: translateX(0); }
+  .sheet-handle { display: none; }
+  .backdrop { background: transparent; }
+}
+@media (max-height: 340px) {
+  .floor-btn { width: 28px; height: 28px; font-size: 11px; }
+  .view-toggle button { min-height: 28px; font-size: 12px; }
+  .header h1 { font-size: 15px; }
+}
+/* D. very narrow phones */
+@media (max-width: 360px) {
+  .header h1 { font-size: 16px; }
+  .view-toggle button { padding: 0 10px; font-size: 13px; }
+}
+
+/* E. modals never taller than the screen: they scroll inside (needed on short, rotated phones) */
+.modal { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.modal-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 520px) {
+  .modal-card { padding: 14px 16px 12px; max-width: 420px; }
+  .modal-icon { display: none; }
+  .modal-notice { margin-top: 8px; padding: 8px 10px; font-size: 12.5px; }
+  .modal-ok { margin-top: 10px; padding: 9px; }
+  .qr-box { width: 120px; margin: 8px auto 4px; }
+}
+@media (max-height: 340px) { .carousel { max-height: 90px; } }

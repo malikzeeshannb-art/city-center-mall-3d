@@ -169,20 +169,22 @@
      --cg-tint       fill of floating controls (buttons, floor pills, toggle, chat bar)
      --cg-tint-read  fill of big READING panels (sheet, modal, search, answer card): a touch
                      higher so paragraphs stay legible; set it equal to --cg-tint for the purest look. */
-  --cg-tint: rgba(255, 255, 255, .5);
-  --cg-tint-read: rgba(255, 255, 255, .6);
+  --cg-tint: rgba(255, 255, 255, .42);
+  --cg-tint-read: rgba(255, 255, 255, .58);
   --cg-tint-fallback: rgba(255, 255, 255, .72);      /* used when backdrop-filter is missing */
   --cg-edge: rgba(255, 255, 255, .7);
   --cg-edge-soft: rgba(255, 255, 255, .28);
   --cg-hi: inset 0 1px 0 rgba(255, 255, 255, .45);   /* top-edge specular */
   --cg-inner: inset 0 -1px 1px rgba(0, 0, 0, .12);   /* bottom inner shade */
   --cg-drop: 0 8px 24px rgba(15, 23, 42, .16), 0 1px 3px rgba(15, 23, 42, .10);
-  --cg-blur: blur(12px) saturate(150%);
+  --cg-blur: blur(14px) saturate(190%) brightness(1.06);   /* saturate lifts the colours of whatever is behind, so the glass looks stuck to the scene */
+  --cg-glow: inset 0 0 12px rgba(255, 255, 255, .14);        /* soft inner rim light (lens edge) */
+  --cg-sheen: linear-gradient(135deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .12) 100%);
   --cg-text-shadow: 0 1px 2px rgba(255, 255, 255, .6), 0 0 6px rgba(255, 255, 255, .35);
   --cg-icon-shadow: drop-shadow(0 1px 1.5px rgba(255, 255, 255, .6));
   --cg-active: color-mix(in srgb, var(--accent) 88%, transparent);
-  --hdr-h: 92px;                /* floating header / chat-bar heights: overlays inside the map keep clear of them */
-  --bar-h: 70px;
+  --hdr-h: calc(92px + env(safe-area-inset-top));                /* floating header / chat-bar heights: overlays inside the map keep clear of them */
+  --bar-h: calc(70px + env(safe-area-inset-bottom));
 }
 
 /* ==========================================================================
@@ -201,6 +203,9 @@
   --cg-hi: inset 0 1px 0 rgba(255, 255, 255, .32);
   --cg-inner: inset 0 -1px 1px rgba(0, 0, 0, .28);
   --cg-drop: 0 10px 28px rgba(0, 0, 0, .42), 0 1px 3px rgba(0, 0, 0, .3);
+  --cg-glow: inset 0 0 14px rgba(255, 255, 255, .10);
+  --cg-sheen: linear-gradient(135deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .08) 100%);
+  --hdr-h: calc(72px + env(safe-area-inset-top));      /* dark theme has no title capsule, so the header is shorter */
   --cg-text-shadow: 0 1px 2px rgba(0, 0, 0, .65), 0 0 6px rgba(0, 0, 0, .4);
   --cg-icon-shadow: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .65));
 
