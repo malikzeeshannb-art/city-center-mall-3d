@@ -156,7 +156,9 @@
     ]},
 
     { id: "B1", name: "Basement 1", prefix: "B1", units: [
-      { slot: ["B1", "B2", "B3"], name: "Fresh Hypermarket", short: "Hypermarket", icon: "cart", kind: "Supermarket", cat: "shops", anchor: true, desc: "Groceries, fresh produce, household items and a hot food counter. Trolleys can go up the ramp to the car park." },
+      { slot: ["B1", "B2", "B3"], name: "Fresh Hypermarket", short: "Hypermarket", icon: "cart", kind: "Supermarket", cat: "shops", anchor: true, notice: "Shopping trolleys can be taken directly up the travelator/ramp to the car park levels. Express self-checkout lanes are available for 15 items or fewer.",
+      desc: "Full-size anchor hypermarket offering daily groceries, farm-fresh fruits and vegetables, in-house bakery, butcher and seafood counters, dairy, frozen foods, household essentials, personal care, baby products, and a hot food deli counter with ready-to-eat meals and grilled favorites. Equipped with wide aisles, spacious trolley bays, and direct ramp/travelator access to the car park. Typical basket prices range from $2 (bakery/produce) to $120+ (weekly family grocery runs) (SAMPLE). Accepts cash, major cards, and contactless payments.",
+        images: ["assets/services/hypermarket/img-1.webp", "assets/services/hypermarket/img-2.webp", "assets/services/hypermarket/img-3.webp"] },
       { slot: "B4", name: "Golden Crust Bakery", short: "Bakery", icon: "food", kind: "Bakery", cat: "food", desc: "Fresh bread, Arabic sweets and pastries baked on site every morning." },
       { slot: "T1", name: "Xcite Electronics", short: "Xcite", icon: "laptop", kind: "Electronics", cat: "shops", desc: "Laptops, TVs, gaming and home appliances with in-store installation." },
       { slot: ["T2", "T3"], name: "Home Centre", icon: "home", kind: "Home & furniture", cat: "shops", anchor: true, notice: "Free local home delivery and assembly on furniture orders over $250. 14-day return/exchange policy on unused decor, bedding, and kitchenware with original receipt.",
